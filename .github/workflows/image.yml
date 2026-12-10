@@ -1,0 +1,108 @@
+# One service's image, called from its workflow once its tests pass.
+#
+#   build    (pull requests and main) builds the image natively on arm64, the cluster's architecture.
+#            On main it is pushed as sha-<commit> and latest; on a pull request it is only built, to
+#            prove the Dockerfile works.
+#   release  (tags v1.2.3, v1.2.3-rc.1) gives the image main last built for this service its
+#            version as an extra tag. Nothing is rebuilt: what was tested on main is what ships. It
+#            refuses a tag whose commit is not on main, and runs in the "production" environment,
+#            which accepts only v* tags.
+name: image
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: "!startsWith(github.ref, 'refs/tags/')"
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Image name (GHCR needs lowercase)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/portfolio-${{ inputs.service }}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - if: github.event_name == 'push'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha,format=long
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: services/${{ inputs.service }}
+          platforms: linux/arm64
+          push: ${{ github.event_name == 'push' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ inputs.service }}
+          cache-to: type=gha,mode=max,scope=${{ inputs.service }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04-arm
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Only commits on main can be released
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME points at a commit that is not on main. Release only from main."
+            exit 1
+          fi
+
+      - name: Image name and version
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/portfolio-${{ inputs.service }}" >> "$GITHUB_ENV"
+          echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      # main builds a service's image only for commits that change the service or the workflows
+      # (ci.yml's changes job), so the image to release is the one from the last such commit.
+      - name: Find the commit main last built this service from
+        env:
+          SERVICE: ${{ inputs.service }}
+        run: |
+          SOURCE=$(git log -1 --format=%H "$GITHUB_SHA" -- "services/$SERVICE/" .github/)
+          echo "SOURCE=$SOURCE" >> "$GITHUB_ENV"
+          echo "Releasing $SERVICE from $(git log -1 --format='%h %s' "$SOURCE")"
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Fails if main never built that commit's image (for example its tests failed), which is the
+      # point: only tested images ship.
+      - name: Tag the tested image with the version
+        run: docker buildx imagetools create --tag "$IMAGE:$VERSION" "$IMAGE:sha-$SOURCE"

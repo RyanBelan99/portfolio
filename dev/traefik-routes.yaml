@@ -1,0 +1,22 @@
+# Path routing, as the cluster's IngressRoute does it: the gateway owns the API, the webhook,
+# outbound links (/go/) and project pages (for link previews); everything else is the Angular app
+# from web. /metrics is deliberately not routed: only Prometheus, inside the cluster, reads it.
+http:
+  routers:
+    gateway:
+      entryPoints: [web]
+      rule: PathPrefix(`/api/`) || PathPrefix(`/webhooks/`) || PathPrefix(`/projects/`) || PathPrefix(`/go/`)
+      service: gateway
+    web:
+      entryPoints: [web]
+      rule: PathPrefix(`/`)
+      service: web
+  services:
+    gateway:
+      loadBalancer:
+        servers:
+          - url: http://gateway:8080
+    web:
+      loadBalancer:
+        servers:
+          - url: http://web:8080

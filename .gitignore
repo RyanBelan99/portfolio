@@ -1,0 +1,7 @@
+.env
+.DS_Store
+.idea/
+.vscode/
+# Vale downloads the Google style package with `vale sync`; only our vocabulary is committed.
+.vale/styles/*
+!.vale/styles/config/

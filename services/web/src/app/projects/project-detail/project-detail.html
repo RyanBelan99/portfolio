@@ -1,0 +1,13 @@
+<!--
+  TODO(you): the project page. Styled classes in project-detail.css:
+    - a.back (routerLink "/") "← All projects"
+    - header.header: <h1>, p.description, <app-project-meta>, div.actions with a.button.primary
+      "View on GitHub ↗" and, when there is a homepage, a.button "Live site ↗"
+    - article.readme with [innerHTML] (readme styles are global, in src/readme.css)
+    - p.notice "This project has no README yet." when readmeHtml is null
+    - div.notice with <h1>Project not found</h1> when the API answered 404
+    - a role="alert" .notice with a "Try again" button on errors
+    - div.loading with div.bar / div.bar.title / div.bar.short while loading
+  The tests in project-detail.spec.ts describe each state.
+-->
+<p>{{ name() }}</p>

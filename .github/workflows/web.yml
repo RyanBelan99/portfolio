@@ -1,0 +1,54 @@
+# web (Angular), called by ci.yml when its folder changes.
+#
+# Two kinds of check:
+#   must pass   it compiles, it's formatted, it builds. A failure blocks merging into main.
+#   your spec   the tests your TODO(you) code must satisfy. Until every TODO in this service is done
+#               they only report (a yellow warning), so you can merge work in progress. When they all
+#               pass, set SPEC_REQUIRED to true: from then on a failing test blocks merging too.
+# The image is built only when the spec passes, so nothing half-finished is ever published.
+name: web
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  SPEC_REQUIRED: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04-arm
+    defaults:
+      run:
+        working-directory: services/web
+    outputs:
+      spec-passed: ${{ steps.spec.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: services/web/package-lock.json
+      - run: npm ci
+      - name: Must pass (compile, format, build)
+        run: npm run format:check && npm run build && npx tsc -p tsconfig.spec.json --noEmit
+      - name: Your spec (exercise tests)
+        id: spec
+        continue-on-error: ${{ env.SPEC_REQUIRED != 'true' }}
+        run: npm run test:ci
+      - name: Spec not passing yet
+        if: steps.spec.outcome == 'failure'
+        run: echo "::warning title=web spec::Some exercise tests still fail, so no image is built yet. That's expected while TODO(you) items remain."
+
+  image:
+    needs: test
+    if: needs.test.outputs.spec-passed == 'true'
+    uses: ./.github/workflows/image.yml
+    with:
+      service: web
+    permissions:
+      contents: read
+      packages: write

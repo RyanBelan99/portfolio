@@ -1,0 +1,36 @@
+# The whole site locally, from the same images the cluster runs, behind Traefik with the same
+# path routing: docker compose up --build, then open http://localhost:8000.
+# Config comes from .env (copy .env.example).
+services:
+  project-service:
+    build: services/project-service
+    environment:
+      GITHUB_USER: ${GITHUB_USER:?set GITHUB_USER in .env}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      PORTFOLIO_TOPIC: ${PORTFOLIO_TOPIC:-portfolio}
+      LOG_FORMAT: ""
+
+  gateway:
+    build: services/gateway
+    environment:
+      PROJECT_SERVICE_URL: http://project-service:8081
+      WEB_URL: http://web:8080
+      PUBLIC_URL: http://localhost:8000
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+      OUTBOUND_LINKS: ${OUTBOUND_LINKS:-github=https://github.com/RyanBelan99}
+      LOG_FORMAT: TEXT
+    depends_on: [project-service, web]
+
+  web:
+    build: services/web
+
+  edge:
+    image: traefik:v3.8.0
+    command:
+      - --providers.file.filename=/etc/traefik/routes.yaml
+      - --entrypoints.web.address=:8000
+    volumes:
+      - ./dev/traefik-routes.yaml:/etc/traefik/routes.yaml:ro
+    ports:
+      - "8000:8000"
+    depends_on: [gateway, web]

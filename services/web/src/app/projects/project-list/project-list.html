@@ -1,0 +1,19 @@
+<section class="hero">
+  <h1>{{ profile.name }}</h1>
+  <p class="tagline">{{ profile.tagline }}</p>
+</section>
+
+<section aria-labelledby="projects-heading">
+  <h2 id="projects-heading" class="section-title">Projects</h2>
+
+  <!--
+    TODO(you): render `projects` with @if / @for. Four states:
+      - error():     a `.notice` with role="alert" and a "Try again" button calling projects.reload()
+      - empty list:  a `.notice` saying "No projects yet."
+      - loaded:      <ul class="grid">, each <li> holding <a class="card" [routerLink]="['/projects', p.name]">
+                     with <h3>, <p class="description">, <ul class="topics"> (only if there are topics)
+                     and <app-project-meta [project]="p" />
+      - loading:     <ul class="grid"> of empty <li class="card skeleton"></li>
+    The classes are already styled in project-list.css; the tests in project-list.spec.ts describe it.
+  -->
+</section>

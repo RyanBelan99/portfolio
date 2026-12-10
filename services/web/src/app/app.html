@@ -1,0 +1,14 @@
+<header class="top">
+  <a class="home" routerLink="/">{{ profile.name }}</a>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer>
+  Three services on a two-node
+  <a [href]="profile.homelabUrl" target="_blank" rel="noopener noreferrer">homelab</a>: Angular, a
+  Scala gateway and a Java project service.
+  <a [href]="profile.sourceUrl" target="_blank" rel="noopener noreferrer">Source</a>.
+</footer>

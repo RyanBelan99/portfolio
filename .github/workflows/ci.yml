@@ -1,0 +1,112 @@
+# The one workflow GitHub runs. It works out which services a change touches, runs only those, and
+# ends in a single job, "CI passed", that sums them up. main requires that one check, whichever
+# services changed (a required check that never runs would block a pull request forever).
+#
+#   pull request      → test the changed services, build their images (not pushed)
+#   push to main      → the same, and push images tagged sha-<commit>
+#   push of tag v*    → test everything, then release: the sha-<commit> image gets the version as a
+#                       new tag (see image.yml). Nothing is rebuilt: what was tested is what ships.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      project-service: ${{ steps.diff.outputs.project-service }}
+      gateway: ${{ steps.diff.outputs.gateway }}
+      web: ${{ steps.diff.outputs.web }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Release tags and new branches check everything; otherwise only what changed.
+          if [[ "$GITHUB_REF" == refs/tags/* || -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
+            changed=$(printf '%s\n' services/project-service/ services/gateway/ services/web/)
+          else
+            changed=$(git diff --name-only "$BASE" "$GITHUB_SHA")
+          fi
+          echo "$changed"
+          # A change to the workflows themselves re-checks every service.
+          for service in project-service gateway web; do
+            if grep -qE "^(services/$service/|\.github/)" <<<"$changed"; then
+              echo "$service=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$service=false" >> "$GITHUB_OUTPUT"
+            fi
+          done
+
+  project-service:
+    needs: changes
+    if: needs.changes.outputs.project-service == 'true'
+    uses: ./.github/workflows/project-service.yml
+    permissions:
+      contents: read
+      packages: write
+
+  gateway:
+    needs: changes
+    if: needs.changes.outputs.gateway == 'true'
+    uses: ./.github/workflows/gateway.yml
+    permissions:
+      contents: read
+      packages: write
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    uses: ./.github/workflows/web.yml
+    permissions:
+      contents: read
+      packages: write
+
+  docs:
+    name: Docs style
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Vale 3.29.0 (checksum-pinned)
+        run: |
+          curl -fsSLo /tmp/vale.tgz \
+            https://github.com/errata-ai/vale/releases/download/v3.29.0/vale_3.29.0_Linux_arm64.tar.gz
+          echo "ffff63b3aaf97ca3c7e0a0c5226a8ddf7c21f21f1695e40461b0037d2189ba74  /tmp/vale.tgz" | sha256sum -c -
+          mkdir -p "$HOME/bin" && tar -xzf /tmp/vale.tgz -C "$HOME/bin" vale
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      # Wording: Google's developer documentation style guide. Errors and warnings fail the job.
+      - name: Wording (Vale, Google style)
+        run: |
+          vale sync
+          out=$(vale --minAlertLevel=warning --output=line README.md docs/*.md) || true
+          echo "$out"
+          test -z "$out"
+      # Formatting: Google's Markdown style guide (docguide).
+      - name: Formatting (markdownlint, Google docguide)
+        run: npx --yes markdownlint-cli2@0.24.2 README.md "docs/*.md"
+
+  ci-passed:
+    name: CI passed
+    needs: [changes, docs, project-service, gateway, web]
+    if: always()
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Every service that ran succeeded (skipped is fine)
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          if grep -qE '"(failure|cancelled)"' <<<"$RESULTS"; then
+            echo "::error::A service failed; open its job above for the details."
+            exit 1
+          fi

@@ -1,0 +1,53 @@
+# project-service (Java, Spring Boot), called by ci.yml when its folder changes.
+#
+# Two kinds of check:
+#   must pass   it compiles, it's formatted, it builds. A failure blocks merging into main.
+#   your spec   the tests your TODO(you) code must satisfy. Until every TODO in this service is done
+#               they only report (a yellow warning), so you can merge work in progress. When they all
+#               pass, set SPEC_REQUIRED to true: from then on a failing test blocks merging too.
+# The image is built only when the spec passes, so nothing half-finished is ever published.
+name: project-service
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  SPEC_REQUIRED: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04-arm
+    defaults:
+      run:
+        working-directory: services/project-service
+    outputs:
+      spec-passed: ${{ steps.spec.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Must pass (compile, format, build)
+        run: ./gradlew compileJava compileTestJava
+      - name: Your spec (exercise tests)
+        id: spec
+        continue-on-error: ${{ env.SPEC_REQUIRED != 'true' }}
+        run: ./gradlew test
+      - name: Spec not passing yet
+        if: steps.spec.outcome == 'failure'
+        run: echo "::warning title=project-service spec::Some exercise tests still fail, so no image is built yet. That's expected while TODO(you) items remain."
+
+  image:
+    needs: test
+    if: needs.test.outputs.spec-passed == 'true'
+    uses: ./.github/workflows/image.yml
+    with:
+      service: project-service
+    permissions:
+      contents: read
+      packages: write

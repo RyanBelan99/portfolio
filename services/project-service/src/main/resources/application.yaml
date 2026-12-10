@@ -1,0 +1,40 @@
+# Twelve-factor config: every value that differs between environments comes from an env var.
+spring:
+  application:
+    name: project-service
+  threads:
+    virtual:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${PORT:8081}
+  shutdown: graceful
+
+github:
+  user: ${GITHUB_USER:}
+  topic: ${PORTFOLIO_TOPIC:portfolio}
+  token: ${GITHUB_TOKEN:}
+  api-url: ${GITHUB_API_URL:https://api.github.com}
+  cache-ttl: ${CACHE_TTL:10m}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # prometheus: scraped from inside the cluster only (Traefik never routes to this service).
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+# Logs are an event stream on stdout: JSON (ECS) by default, LOG_FORMAT= (empty) for plain text locally.
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}

@@ -1,0 +1,31 @@
+# The nginx image fills in ${PORT} from the environment at start (twelve-factor port binding).
+server {
+    listen ${PORT};
+    root /usr/share/nginx/html;
+    server_tokens off;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok";
+    }
+
+    # Built files have content hashes in their names, so they never change: cache them for a year.
+    location ~* "-[A-Za-z0-9]{8}\.(js|css)$" {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    # The app shell must always be revalidated, so a deploy is picked up at once.
+    location = /index.html {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    # Client-side routes (/projects/x on a reload) get the app shell.
+    location / {
+        include /etc/nginx/snippets/security-headers.conf;
+        try_files $uri $uri/ /index.html;
+    }
+}

@@ -1,0 +1,20 @@
+<configuration>
+  <!-- Logs are an event stream on stdout: JSON by default, LOG_FORMAT=TEXT for local reading. -->
+  <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+      <customFields>{"service":"gateway"}</customFields>
+    </encoder>
+  </appender>
+
+  <appender name="TEXT" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %-5level %logger{20} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <logger name="org.http4s" level="WARN"/>
+
+  <root level="INFO">
+    <appender-ref ref="${LOG_FORMAT:-JSON}"/>
+  </root>
+</configuration>
