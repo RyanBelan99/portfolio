@@ -16,7 +16,7 @@ public record RepoLocation(String owner, String repo, String branch, String read
 
     /**
      * Returns the raw file URL for an image path relative to the README, so the image loads
-     * straight from GitHub. Returns empty if the path is invalid or leads outside the repo.
+     * straight from GitHub. Returns empty if the path is invalid or leads outside this branch.
      */
     public Optional<String> imageUrl(String relative) {
         String root = "https://raw.githubusercontent.com/%s/%s/%s/".formatted(owner, repo, branch);
@@ -25,7 +25,7 @@ public record RepoLocation(String owner, String repo, String branch, String read
 
     /**
      * Returns the GitHub page URL for a link relative to the README. Returns empty if the path is
-     * invalid or leads outside the repo.
+     * invalid or leads outside this branch.
      */
     public Optional<String> linkUrl(String relative) {
         String root = "https://github.com/%s/%s/blob/%s/".formatted(owner, repo, branch);
@@ -35,7 +35,7 @@ public record RepoLocation(String owner, String repo, String branch, String read
     /**
      * Returns whether {@code url} is a path relative to the README, such as {@code ./logo.png}.
      *
-     * <p>Returns false for blank URLs, in-page anchors ({@code #install}), absolute paths
+     * <p>Returns false for null or blank URLs, in-page anchors ({@code #install}), absolute paths
      * ({@code /about}), and URLs with a scheme ({@code https:}, {@code mailto:}).
      */
     public static boolean isRelative(String url) {
@@ -47,8 +47,8 @@ public record RepoLocation(String owner, String repo, String branch, String read
 
     /**
      * Resolves {@code relative} against the README's URL under {@code root}, the way a browser
-     * would, so {@code ./} and {@code ../} work. Returns empty if the result is invalid or isn't
-     * under {@code root}.
+     * would, so {@code ./} and {@code ../} work. Returns empty if {@code relative} isn't a valid
+     * URL, or if the result isn't under {@code root}.
      */
     private Optional<String> resolve(String root, String relative) {
         try {

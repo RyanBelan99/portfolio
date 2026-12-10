@@ -51,11 +51,13 @@ public class MarkdownRenderer {
                     AutolinkExtension.create(),
                     HeadingAnchorExtension.create());
 
-    /** Headings, which also keep their {@code id} so in-page links like {@code #install} work. */
-    private static final String[] HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"};
+    // Arrays are mutable, so Google style names these like variables, not CONSTANTS.
 
-    /** The other tags a README may use: blocks, lists, inline text, tables, links, and images. */
-    private static final String[] ELEMENTS = {
+    /** Headings, which keep their {@code id} too, for in-page links such as {@code #install}. */
+    private static final String[] headings = {"h1", "h2", "h3", "h4", "h5", "h6"};
+
+    /** The other tags a README can use: blocks, lists, inline text, tables, links, and images. */
+    private static final String[] elements = {
         "p", "div", "br", "hr", "blockquote", "pre", "details", "summary",
         "ul", "ol", "li", "dl", "dt", "dd",
         "span", "em", "strong", "b", "i", "u", "s", "del", "ins", "sub", "sup", "small",
@@ -74,37 +76,36 @@ public class MarkdownRenderer {
     private static final Pattern LANGUAGE = Pattern.compile("language-[\\w+#.-]{1,40}");
 
     /**
-     * The HTML a README may keep. Everything else, such as scripts, styles, and {@code onclick}
+     * The HTML a README can keep. Everything else, such as scripts, styles, and {@code onclick}
      * handlers, is removed.
      */
     static final PolicyFactory POLICY =
             new HtmlPolicyBuilder()
-                    .allowElements(HEADINGS)
-                    .allowElements(ELEMENTS)
+                    .allowElements(headings)
+                    .allowElements(elements)
                     // Web and email URLs only, so no javascript: or data: links.
                     .allowUrlProtocols("https", "http", "mailto")
-                    // Links may open a new tab, and "noopener noreferrer" stops that tab from
+                    // Links can open a new tab, and "noopener noreferrer" stops that tab from
                     // reaching back into this page.
                     .allowAttributes("href", "title").onElements("a")
                     .allowAttributes("target").matching(true, "_blank").onElements("a")
                     .requireRelsOnLinks("noopener", "noreferrer")
                     .allowAttributes("src", "alt", "title").onElements("img")
                     .allowAttributes("width", "height").matching(NUMBER).onElements("img")
-                    .allowAttributes("id").matching(ANCHOR).onElements(HEADINGS)
+                    .allowAttributes("id").matching(ANCHOR).onElements(headings)
                     .allowAttributes("class").matching(LANGUAGE).onElements("code")
-                    // Layout that READMEs often use, such as a centered logo or a wide cell.
-                    .allowAttributes("align")
-                    .matching(true, "left", "center", "right")
-                    .onElements("p", "div", "img", "th", "td", "h1", "h2", "h3")
+                    // Layout READMEs often use, such as centered logos and merged table cells.
+                    .allowAttributes("align").matching(true, "left", "center", "right")
+                            .onElements("p", "div", "img", "th", "td", "h1", "h2", "h3")
                     .allowAttributes("colspan", "rowspan").matching(NUMBER).onElements("th", "td")
                     .allowAttributes("start").matching(NUMBER).onElements("ol")
                     .allowAttributes("open").onElements("details")
                     .toFactory();
 
-    /** Parsing is thread-safe, so one parser serves every request. */
+    /** The Markdown parser, shared by every request because parsing is thread-safe. */
     private final Parser parser = Parser.builder().extensions(EXTENSIONS).build();
 
-    /** Renders the README as safe HTML, and pulls its summary from the same parse. */
+    /** Renders the README as safe HTML and pulls its summary from the same parse. */
     public RenderedReadme render(String markdown, RepoLocation location) {
         Node document = parser.parse(markdown);
 
@@ -124,7 +125,7 @@ public class MarkdownRenderer {
     /**
      * Returns the README's first real paragraph as plain text, shortened to fit.
      *
-     * <p>Only top-level paragraphs count, and images are skipped, so a row of badges is never the
+     * <p>It reads only top-level paragraphs and skips images, so a row of badges is never the
      * summary. Returns {@code null} if no paragraph is long enough.
      */
     static String summarize(Node document) {
@@ -150,7 +151,7 @@ public class MarkdownRenderer {
             case SoftLineBreak _, HardLineBreak _ -> out.append(' ');
             // Badges are images, so skipping images keeps them out of the summary.
             case Image _ -> {}
-            // Anything else, such as a link or bold text, holds more nodes. Look inside it.
+            // Anything else, such as a link or bold text, can hold more nodes. Look inside it.
             default -> {
                 for (Node child = node.getFirstChild(); child != null; child = child.getNext()) {
                     appendText(child, out);
@@ -171,7 +172,8 @@ public class MarkdownRenderer {
         // Leave room for the "…".
         int end = text.lastIndexOf(' ', SUMMARY_MAX_CHARS - 1);
         if (end == -1) {
-            // One very long word, such as a URL. Cut through it, but not through an emoji.
+            // One very long word, such as a URL. Cut through it, but never through a surrogate
+            // pair, which would leave half a character.
             end = SUMMARY_MAX_CHARS - 1;
             if (Character.isHighSurrogate(text.charAt(end - 1))) {
                 end--;
@@ -181,8 +183,8 @@ public class MarkdownRenderer {
     }
 
     /**
-     * Points a README's relative links and images at the repo on GitHub, since they're relative to
-     * the repo, not to this site. Links that leave the page open in a new tab.
+     * Points a README's relative links and images at the repo on GitHub, because they're relative
+     * to the repo, not to this site. Links that leave the page open in a new tab.
      */
     private record GitHubLinks(RepoLocation location) implements AttributeProvider {
 
