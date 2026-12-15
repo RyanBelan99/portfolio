@@ -5,8 +5,9 @@ import { profile } from './profile';
 export const routes: Routes = [
   {
     path: '',
-    title: profile.name,
-    loadComponent: () => import('./projects/project-list/project-list').then((m) => m.ProjectList),
+    // Matches the <title> in index.html, which crawlers see before this runs.
+    title: `${profile.name} · ${profile.role}`,
+    loadComponent: () => import('./home/home').then((m) => m.Home),
   },
   {
     // The page sets its own title once the project has loaded.

@@ -1,0 +1,175 @@
+/*
+ * The route: an amber line that starts at a ping on the skyline and runs down the page's left
+ * margin, turning right into each section's heading. It's CSS only. Where scroll-driven animations
+ * exist, it draws itself as you scroll, its tip following the middle of the screen; elsewhere, and
+ * with reduced motion, it's simply drawn in full. Wide screens only: narrower ones have no margin.
+ */
+.ping {
+  display: none;
+}
+
+@media (min-width: 70rem) {
+  .hero,
+  .section {
+    position: relative;
+    /* Just left of the text column, out in the page margin. */
+    --rail: calc(max(0px, (100% - var(--wrap)) / 2) + var(--gutter) - 2.5rem);
+  }
+
+  /* The skyline scales with the hero's width, so the waterline is a share of that width. */
+  .hero {
+    --waterline: calc(100cqw * 4 / 320);
+    container-type: inline-size;
+  }
+
+  /* Where the route starts: a point on the skyline's waterline (y 44 of 48 in skyline.ts). */
+  .ping {
+    position: absolute;
+    bottom: var(--waterline);
+    left: var(--rail);
+    display: block;
+    width: 7px;
+    height: 7px;
+    margin: 0 0 -3px -3px;
+    border-radius: 50%;
+    background: var(--signal);
+  }
+
+  .ping::after {
+    position: absolute;
+    inset: -3px;
+    border: 1px solid var(--signal);
+    border-radius: 50%;
+    content: '';
+    opacity: 0;
+  }
+
+  /* The line, one segment per section: dashed where you haven't been yet, amber where you have. */
+  .hero::before,
+  .hero::after,
+  .section::before,
+  .section::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--rail);
+    width: 1px;
+    content: '';
+  }
+
+  .hero::before,
+  .hero::after {
+    top: auto;
+    height: var(--waterline);
+  }
+
+  /* The route ends at the last heading. 4.7rem: the section's top padding plus half a heading. */
+  #contact::before,
+  #contact::after {
+    bottom: auto;
+    height: 4.7rem;
+  }
+
+  .hero::before,
+  .section::before {
+    border-left: 1px dashed var(--border);
+  }
+
+  .hero::after,
+  .section::after {
+    background: var(--signal);
+    transform-origin: top;
+  }
+
+  /* At each heading the route turns right: a short connector, then the heading's own rule. */
+  .section-label {
+    position: relative;
+  }
+
+  .section-label::before {
+    position: absolute;
+    top: 50%;
+    left: -2.5rem;
+    width: calc(2.5rem - 1ch);
+    height: 1px;
+    background: var(--signal);
+    content: '';
+    transform-origin: left;
+  }
+
+  .section-label::after {
+    background: linear-gradient(to right, var(--signal) 50%, var(--border) 50%) 100% 0 / 200% 100%
+      no-repeat;
+  }
+}
+
+@media (min-width: 70rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* One ping as you start scrolling. */
+    .ping::after {
+      animation: ping linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 10rem;
+    }
+
+    /* Each segment fills while it crosses the middle of the screen, so the tip follows your eye. */
+    .hero::after,
+    .section::after {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: cover 50vh cover calc(100% - 50vh);
+    }
+
+    .section-label::before {
+      animation: draw-right linear both;
+      animation-timeline: view();
+      animation-range: cover 45vh cover 50vh;
+    }
+
+    .section-label::after {
+      animation: fill-right linear both;
+      animation-timeline: view();
+      animation-range: cover 50vh cover 62vh;
+    }
+
+    /* The last heading can't scroll past the middle of the screen, so it finishes as the page ends. */
+    #contact .section-label::before {
+      animation-timeline: scroll(root);
+      animation-range: calc(100% - 25vh) calc(100% - 20vh);
+    }
+
+    #contact .section-label::after {
+      animation-timeline: scroll(root);
+      animation-range: calc(100% - 20vh) 100%;
+    }
+  }
+}
+
+@keyframes ping {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(7);
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes draw-right {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes fill-right {
+  to {
+    background-position: 0 0;
+  }
+}

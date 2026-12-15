@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ViewportScroller } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 
 import { profile } from './profile';
+import { SectionSpy } from './shared/section-spy';
 
 @Component({
   selector: 'app-root',
@@ -12,36 +14,77 @@ import { profile } from './profile';
     :host {
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
+      min-height: 100svh;
     }
-    .top,
-    main,
-    footer {
-      width: 100%;
-      max-width: 60rem;
-      margin: 0 auto;
-      padding: 0 1.25rem;
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: var(--nav-h);
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in oklch, var(--bg) 82%, transparent);
+      backdrop-filter: blur(10px);
     }
-    .top {
-      padding-top: 1.25rem;
+    .bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      height: 100%;
     }
-    .home {
-      color: var(--text);
-      font-weight: 600;
+    .mark {
+      color: var(--bright);
+      font-weight: 700;
+      letter-spacing: 0.08em;
       text-decoration: none;
-      letter-spacing: -0.01em;
+    }
+    nav {
+      display: flex;
+      gap: 0.25rem;
+    }
+    nav a {
+      display: inline-flex;
+      gap: 1ch;
+      padding: 0.375rem 0.5rem;
+      color: var(--muted);
+      font-size: var(--step--1);
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    nav a:hover {
+      color: var(--text);
+    }
+    nav a.active {
+      color: var(--bright);
+    }
+    nav a.active .num {
+      color: var(--signal);
+    }
+    /* On phones, just the numbers: the full labels would push the nav off screen. */
+    @media (max-width: 44rem) {
+      nav .text {
+        display: none;
+      }
     }
     main {
       flex: 1;
-      padding-bottom: 4rem;
     }
     footer {
-      padding-top: 1.5rem;
-      padding-bottom: 2rem;
+      padding-block: 2rem 2.5rem;
       border-top: 1px solid var(--border);
       color: var(--muted);
-      font-size: 0.875rem;
-      line-height: 1.6;
+      font-size: var(--step--1);
+      line-height: 1.7;
+    }
+    footer p {
+      margin: 0;
+    }
+    footer .eot {
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
     footer a {
       color: inherit;
@@ -50,4 +93,18 @@ import { profile } from './profile';
 })
 export class App {
   protected readonly profile = profile;
+  protected readonly spy = inject(SectionSpy);
+  protected readonly sections = [
+    { id: 'dossier', num: '01', label: 'Dossier' },
+    { id: 'record', num: '02', label: 'Record' },
+    { id: 'ops', num: '03', label: 'Ops' },
+    { id: 'contact', num: '04', label: 'Contact' },
+  ];
+
+  private readonly bar = viewChild.required<ElementRef<HTMLElement>>('bar');
+
+  constructor() {
+    // Jumping to a section stops just below the sticky nav instead of hiding the heading under it.
+    inject(ViewportScroller).setOffset(() => [0, this.bar().nativeElement.offsetHeight]);
+  }
 }

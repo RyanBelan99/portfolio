@@ -2,24 +2,84 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- The gateway replaces the title and these tags on project pages, for link previews. -->
-    <title>Ryan Belan</title>
+    <!--
+      Crawlers and recruiter scrapers usually run no JavaScript, so this file is all they see.
+      The gateway replaces the title and these tags on project pages, for link previews.
+    -->
+    <title>Ryan Belan · SDET & Integration Engineer</title>
     <meta
       name="description"
-      content="Projects by Ryan Belan, straight from their GitHub READMEs."
+      content="Ryan Belan, San Francisco. I pull apart complicated systems, figure out what's actually happening, and build a better way to handle it. Open to SDET, integration, and forward deployed roles."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Ryan Belan" />
+    <meta property="og:title" content="Ryan Belan · SDET & Integration Engineer" />
     <meta
       property="og:description"
-      content="Projects by Ryan Belan, straight from their GitHub READMEs."
+      content="Project leader across QA, integrations, and backend work. Open to SDET, integration, and forward deployed roles."
     />
+    <!-- Link previews need an absolute URL here; switch to https://<domain>/og.png once there is one. -->
+    <meta property="og:image" content="/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0e13" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Ryan Belan",
+        "jobTitle": "Software Development in Test - Integration & Solutions",
+        "description": "Project leader across QA, integrations, and backend work, building things from scratch with technical and non-technical teams. Open to SDET, integration, and forward deployed roles.",
+        "email": "mailto:ryanbelan1@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "San Francisco",
+          "addressRegion": "CA",
+          "addressCountry": "US"
+        },
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Rochester" },
+        "knowsAbout": [
+          "System integrations",
+          "Test automation",
+          "Project management",
+          "Python",
+          "Java",
+          "Scala",
+          "Kafka",
+          "REST APIs",
+          "SQL",
+          "Kubernetes",
+          "Claude agent workflows"
+        ],
+        "sameAs": ["https://github.com/RyanBelan99", "https://www.linkedin.com/in/ryanbelan"]
+      }
+    </script>
   </head>
   <body>
     <app-root></app-root>
+    <noscript>
+      <h1>Ryan Belan · SDET & Integration Engineer</h1>
+      <!-- A plain copy of the dossier in src/app/profile.ts, for readers that run no JavaScript. -->
+      <p>
+        San Francisco, CA. Available now. I'm a project leader in the technical space, across QA,
+        integrations, and backend work, and I build things from scratch with technical and
+        non-technical teams.
+      </p>
+      <p>
+        At Zact, a Series C fintech, I built the backend QA function from scratch, built the
+        company's first test automation stack (cutting test prep from weeks to days), and halved
+        backend debugging time with a multi-agent Claude pipeline. Open to SDET, integration, and
+        forward deployed roles.
+      </p>
+      <p>
+        Email ryanbelan1@gmail.com ·
+        <a href="https://github.com/RyanBelan99">GitHub</a> ·
+        <a href="https://www.linkedin.com/in/ryanbelan">LinkedIn</a>
+      </p>
+    </noscript>
   </body>
 </html>

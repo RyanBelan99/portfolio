@@ -1,0 +1,109 @@
+<section class="hero" id="top">
+  <div class="wrap hero-body">
+    <h1 class="name">{{ profile.name }}</h1>
+    <p class="role">
+      <span class="prompt" aria-hidden="true">&gt;</span>
+      <span class="typed" [style.--chars]="profile.role.length">{{ profile.role }}</span>
+      <span class="caret" aria-hidden="true"></span>
+    </p>
+    <p class="headline">{{ profile.headline }}</p>
+    <p class="status">
+      <span class="dot" aria-hidden="true"></span>
+      <strong>Status: {{ profile.status }}</strong>
+      <span><span class="sep" aria-hidden="true">//</span> {{ profile.location }}</span>
+    </p>
+  </div>
+  <app-skyline class="skyline" />
+  <span class="ping" aria-hidden="true"></span>
+</section>
+
+<section class="section" id="dossier" appSpySection>
+  <div class="wrap">
+    <h2 class="section-label"><span class="num">01</span> // Dossier</h2>
+    <dl class="facts">
+      <dt>Last post</dt>
+      <dd>{{ lastPost.title }}, {{ lastPost.org }}</dd>
+      <dt>Seeking</dt>
+      <dd>{{ profile.seeking }}</dd>
+      <dt>Base</dt>
+      <dd>{{ profile.base }}</dd>
+      <dt>Focus</dt>
+      <dd>{{ profile.focus }}</dd>
+      <dt>Toolkit</dt>
+      <dd>{{ profile.toolkit }}</dd>
+      <dt>Off duty</dt>
+      <dd>{{ profile.offDuty }}</dd>
+    </dl>
+    <blockquote class="lead">
+      <p>“{{ profile.throughLine }}”</p>
+    </blockquote>
+    <p class="story">{{ profile.partners }}</p>
+    <ol class="points headlines">
+      @for (headline of profile.headlines; track $index) {
+        <li>{{ headline }}</li>
+      }
+    </ol>
+    <p class="story">{{ profile.why }}</p>
+    <p class="story">{{ profile.handBack }}</p>
+  </div>
+</section>
+
+<section class="section" id="record" appSpySection>
+  <div class="wrap">
+    <h2 class="section-label"><span class="num">02</span> // Service record</h2>
+    <ol class="log">
+      @for (role of experience; track role.start) {
+        <li class="entry">
+          <p class="when">{{ role.start }} → {{ role.end }}</p>
+          <h3>{{ role.title }}</h3>
+          <p class="org">{{ role.org }} · {{ role.place }}</p>
+          <ul class="points">
+            @for (point of role.points; track $index) {
+              <!-- Both branches are elements: a bare text branch would keep the template's line
+                   breaks as a stray space before the next word or period. -->
+              <li>
+                @for (part of point; track $index) {
+                  @if (part.highlight) {
+                    <mark>{{ part.text }}</mark>
+                  } @else {
+                    <span>{{ part.text }}</span>
+                  }
+                }
+              </li>
+            }
+          </ul>
+        </li>
+      }
+    </ol>
+    <p class="education"><span class="key">Education</span> {{ profile.education }}</p>
+  </div>
+</section>
+
+<section class="section" id="ops" appSpySection>
+  <div class="wrap">
+    <h2 class="section-label"><span class="num">03</span> // Field operations</h2>
+    <p class="section-intro">Things I've built in public. Each one opens its README.</p>
+    <app-project-list />
+  </div>
+</section>
+
+<section class="section" id="contact" appSpySection>
+  <div class="wrap">
+    <h2 class="section-label"><span class="num">04</span> // Open channel</h2>
+    <p class="section-intro">{{ profile.close }}</p>
+    <ul class="channels">
+      <li>
+        <a [href]="'mailto:' + profile.email">
+          <span class="cmd">&gt; mail</span><span>{{ profile.email }}</span>
+        </a>
+      </li>
+      @for (link of profile.links; track link.url) {
+        <li>
+          <a [href]="link.url" target="_blank" rel="noopener noreferrer">
+            <span class="cmd">&gt; open</span><span>{{ link.shown }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

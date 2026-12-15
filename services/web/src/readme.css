@@ -60,13 +60,17 @@
   margin-top: 0.25em;
 }
 
+/* Links stay steel, underlined: a README has dozens, and amber is saved for what matters most. */
 .readme a {
-  color: var(--accent);
-  text-decoration: none;
+  color: var(--bright);
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 0.2em;
 }
 
 .readme a:hover {
-  text-decoration: underline;
+  color: var(--signal);
+  text-decoration-color: currentColor;
 }
 
 .readme img {
@@ -96,7 +100,7 @@
 
 .readme code,
 .readme kbd {
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.875em;
 }
 

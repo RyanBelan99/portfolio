@@ -1,5 +1,23 @@
-<header class="top">
-  <a class="home" routerLink="/">{{ profile.name }}</a>
+<header class="bar" #bar>
+  <div class="wrap bar-inner">
+    <a class="mark" routerLink="/" [attr.aria-label]="profile.name + ', home'">{{
+      profile.callsign
+    }}</a>
+    <nav aria-label="Sections">
+      @for (section of sections; track section.id) {
+        <a
+          routerLink="/"
+          [fragment]="section.id"
+          [class.active]="spy.active() === section.id"
+          [attr.aria-current]="spy.active() === section.id ? 'location' : null"
+          [attr.aria-label]="section.label"
+        >
+          <span class="num">{{ section.num }}</span>
+          <span class="text">{{ section.label }}</span>
+        </a>
+      }
+    </nav>
+  </div>
 </header>
 
 <main>
@@ -7,8 +25,13 @@
 </main>
 
 <footer>
-  Three services on a two-node
-  <a [href]="profile.homelabUrl" target="_blank" rel="noopener noreferrer">homelab</a>: Angular, a
-  Scala gateway and a Java project service.
-  <a [href]="profile.sourceUrl" target="_blank" rel="noopener noreferrer">Source</a>.
+  <div class="wrap">
+    <p class="eot">{{ profile.callsign }} // End of transmission</p>
+    <p>
+      Three services on a two-node
+      <a [href]="profile.homelabUrl" target="_blank" rel="noopener noreferrer">homelab</a>: Angular,
+      a Scala gateway and a Java project service.
+      <a [href]="profile.sourceUrl" target="_blank" rel="noopener noreferrer">Source</a>.
+    </p>
+  </div>
 </footer>

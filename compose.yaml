@@ -17,7 +17,7 @@ services:
       WEB_URL: http://web:8080
       PUBLIC_URL: http://localhost:8000
       GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
-      OUTBOUND_LINKS: ${OUTBOUND_LINKS:-github=https://github.com/RyanBelan99}
+      OUTBOUND_LINKS: ${OUTBOUND_LINKS:-github=https://github.com/RyanBelan99,linkedin=https://www.linkedin.com/in/ryanbelan}
       LOG_FORMAT: TEXT
     depends_on: [project-service, web]
 
