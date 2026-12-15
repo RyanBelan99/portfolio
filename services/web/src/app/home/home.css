@@ -2,7 +2,7 @@
   display: block;
 }
 
-/* ---- Hero: name and pitch at the top, the skyline below ---- */
+/* Hero */
 
 .hero-body {
   position: relative;
@@ -10,7 +10,7 @@
   padding-top: clamp(3rem, 12svh, 7rem);
 }
 
-/* On wide screens the skyline tucks up beside the text; its left side is low, so they never touch. */
+/* On wide screens, the skyline rises beside the text. */
 .skyline {
   margin-top: 2rem;
 }
@@ -37,7 +37,6 @@
   gap: 1ch;
   margin: 0;
   color: var(--signal);
-  /* Shrinks on phones so the role stays on one line. */
   font-size: clamp(var(--step-1), 4.8vw, var(--step-2));
   font-weight: 500;
 }
@@ -46,7 +45,7 @@
   color: var(--muted);
 }
 
-/* A typewriter in CSS alone: the width grows one character at a time, in a monospace font. */
+/* Typewriter effect: reveals one monospace character at a time. */
 .typed {
   width: calc(var(--chars) * 1ch);
   overflow: hidden;
@@ -60,7 +59,7 @@
   }
 }
 
-/* A long role can't fit one line on a phone: there it wraps and skips the typing effect. */
+/* On phones, long roles wrap instead. */
 @media (max-width: 44rem) {
   .typed {
     width: auto;
@@ -119,7 +118,7 @@
   color: var(--faint);
 }
 
-/* ---- 01 Dossier ---- */
+/* Dossier */
 
 .facts {
   display: grid;
@@ -141,16 +140,11 @@
   color: var(--bright);
 }
 
-/* The three projects are what a skimming reader should catch, so they're the brightest lines. */
 .headlines li {
   color: var(--bright);
 }
 
-/*
- * The opening quote mark hangs into the margin, so the words line up with everything else.
- * hanging-punctuation does that natively (Safari); elsewhere a 1ch negative indent does the same,
- * since in a monospace font the mark is exactly one character wide.
- */
+/* Hang the opening quote in the margin: natively in Safari, with a 1ch indent elsewhere. */
 .lead {
   max-width: 44rem;
   margin: 3rem 0 2rem;
@@ -171,7 +165,7 @@
   }
 }
 
-/* Both classes, so this wins over the plain .points rule further down. */
+/* Two classes, to override .points below. */
 .points.headlines {
   margin: 0 0 1.25rem;
 }
@@ -181,7 +175,7 @@
   margin: 0 0 1.25rem;
 }
 
-/* ---- 02 Service record ---- */
+/* Service record */
 
 .log {
   display: grid;
@@ -223,7 +217,7 @@
   list-style: none;
 }
 
-/* The ">" markers hang in the gutter, so wrapped lines and headings share one left edge. */
+/* Markers sit in the margin, so wrapped lines stay aligned. */
 .points li {
   position: relative;
 }
@@ -254,7 +248,7 @@ mark {
   text-transform: uppercase;
 }
 
-/* ---- 04 Open channel ---- */
+/* Contact */
 
 .channels {
   display: grid;

@@ -1,9 +1,6 @@
 /*
- * The design system: every color, font and size the site uses comes from these tokens.
- *
- * The look is a dark console. Every neutral shares one steel-blue hue, so the page reads as one
- * material, and amber is the only other color. That keeps anything amber (status, metrics, focus)
- * standing out instead of competing with decoration.
+ * Design tokens and global styles. Neutrals share one steel hue, and amber is reserved for
+ * highlights.
  */
 @import '@fontsource-variable/jetbrains-mono';
 
@@ -14,7 +11,7 @@
   --bg: oklch(0.155 0.012 var(--hue));
   --surface: oklch(0.19 0.014 var(--hue));
   --border: oklch(0.3 0.018 var(--hue));
-  /* Decoration only, such as separators and markers. Too dim for text that has to be read. */
+  /* For decoration only: too dim for body text. */
   --faint: oklch(0.5 0.02 var(--hue));
   --muted: oklch(0.72 0.02 var(--hue));
   --text: oklch(0.86 0.015 var(--hue));
@@ -23,14 +20,14 @@
   --signal: oklch(0.81 0.17 75);
   --signal-soft: oklch(0.81 0.17 75 / 0.12);
 
-  /* The names the rest of the app already used, pointed at the new palette. */
+  /* Older names, still used by some components. */
   --accent: var(--signal);
   --on-accent: var(--bg);
   --code-bg: var(--surface);
 
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* 14px is the floor: nothing on the site is set smaller. */
+  /* The smallest text size: 14px. */
   --step--1: 0.875rem;
   --step-0: 1rem;
   --step-1: 1.125rem;
@@ -61,7 +58,6 @@ body {
   color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--step-0);
-  /* Slashed zeros, so 0 and O never get confused in IDs, dates and code. */
   font-variant-numeric: slashed-zero;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -93,7 +89,6 @@ button:hover {
   outline-offset: 3px;
 }
 
-/* One centered column with one left edge, shared by every page. */
 .wrap {
   width: 100%;
   max-width: var(--wrap);
@@ -101,7 +96,7 @@ button:hover {
   padding-inline: var(--gutter);
 }
 
-/* ---- Components shared by every page ---- */
+/* Sections */
 
 .section {
   padding-block: 4rem;

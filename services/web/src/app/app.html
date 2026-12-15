@@ -8,8 +8,8 @@
         <a
           routerLink="/"
           [fragment]="section.id"
-          [class.active]="spy.active() === section.id"
-          [attr.aria-current]="spy.active() === section.id ? 'location' : null"
+          [class.active]="sectionTracker.activeId() === section.id"
+          [attr.aria-current]="sectionTracker.activeId() === section.id ? 'location' : null"
           [attr.aria-label]="section.label"
         >
           <span class="num">{{ section.num }}</span>

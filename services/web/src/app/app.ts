@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } fro
 import { RouterLink, RouterOutlet } from '@angular/router';
 
 import { profile } from './profile';
-import { SectionSpy } from './shared/section-spy';
+import { ActiveSectionTracker } from './shared/active-section';
 
 @Component({
   selector: 'app-root',
@@ -62,7 +62,7 @@ import { SectionSpy } from './shared/section-spy';
     nav a.active .num {
       color: var(--signal);
     }
-    /* On phones, just the numbers: the full labels would push the nav off screen. */
+    /* Phones show only the section numbers. */
     @media (max-width: 44rem) {
       nav .text {
         display: none;
@@ -93,7 +93,7 @@ import { SectionSpy } from './shared/section-spy';
 })
 export class App {
   protected readonly profile = profile;
-  protected readonly spy = inject(SectionSpy);
+  protected readonly sectionTracker = inject(ActiveSectionTracker);
   protected readonly sections = [
     { id: 'dossier', num: '01', label: 'Dossier' },
     { id: 'record', num: '02', label: 'Record' },
@@ -104,7 +104,7 @@ export class App {
   private readonly bar = viewChild.required<ElementRef<HTMLElement>>('bar');
 
   constructor() {
-    // Jumping to a section stops just below the sticky nav instead of hiding the heading under it.
+    // Section links stop below the sticky nav instead of under it.
     inject(ViewportScroller).setOffset(() => [0, this.bar().nativeElement.offsetHeight]);
   }
 }

@@ -24,11 +24,11 @@ export const appConfig: ApplicationConfig = {
       routes,
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
-      // Clicking a section link you're already on ("/#dossier") still scrolls back to it.
+      // Clicking the current section's link scrolls to it again.
       withRouterConfig({ onSameUrlNavigation: 'reload' }),
       withViewTransitions(),
     ),
-    // Once per page load: tell the gateway which site the visitor came from, and greet DevTools.
+    // Once per page load: report the visit and print the DevTools note.
     provideAppInitializer(() => {
       reportVisit();
       printBanner();

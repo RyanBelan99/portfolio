@@ -2,10 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!--
-      Crawlers and recruiter scrapers usually run no JavaScript, so this file is all they see.
-      The gateway replaces the title and these tags on project pages, for link previews.
-    -->
+    <!-- Crawlers see only this file; the gateway swaps these tags on project pages. -->
     <title>Ryan Belan · SDET & Integration Engineer</title>
     <meta
       name="description"
@@ -17,7 +14,7 @@
       property="og:description"
       content="Project leader across QA, integrations, and backend work. Open to SDET, integration, and forward deployed roles."
     />
-    <!-- Link previews need an absolute URL here; switch to https://<domain>/og.png once there is one. -->
+    <!-- Link previews need an absolute URL here once the site has a domain. -->
     <meta property="og:image" content="/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -63,7 +60,7 @@
     <app-root></app-root>
     <noscript>
       <h1>Ryan Belan · SDET & Integration Engineer</h1>
-      <!-- A plain copy of the dossier in src/app/profile.ts, for readers that run no JavaScript. -->
+      <!-- A copy of the dossier in src/app/profile.ts. -->
       <p>
         San Francisco, CA. Available now. I'm a project leader in the technical space, across QA,
         integrations, and backend work, and I build things from scratch with technical and

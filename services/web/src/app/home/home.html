@@ -17,7 +17,7 @@
   <span class="ping" aria-hidden="true"></span>
 </section>
 
-<section class="section" id="dossier" appSpySection>
+<section class="section" id="dossier" appTrackedSection>
   <div class="wrap">
     <h2 class="section-label"><span class="num">01</span> // Dossier</h2>
     <dl class="facts">
@@ -48,7 +48,7 @@
   </div>
 </section>
 
-<section class="section" id="record" appSpySection>
+<section class="section" id="record" appTrackedSection>
   <div class="wrap">
     <h2 class="section-label"><span class="num">02</span> // Service record</h2>
     <ol class="log">
@@ -59,8 +59,7 @@
           <p class="org">{{ role.org }} · {{ role.place }}</p>
           <ul class="points">
             @for (point of role.points; track $index) {
-              <!-- Both branches are elements: a bare text branch would keep the template's line
-                   breaks as a stray space before the next word or period. -->
+              <!-- Both branches are elements, so no stray space lands before punctuation. -->
               <li>
                 @for (part of point; track $index) {
                   @if (part.highlight) {
@@ -79,7 +78,7 @@
   </div>
 </section>
 
-<section class="section" id="ops" appSpySection>
+<section class="section" id="ops" appTrackedSection>
   <div class="wrap">
     <h2 class="section-label"><span class="num">03</span> // Field operations</h2>
     <p class="section-intro">Things I've built in public. Each one opens its README.</p>
@@ -87,7 +86,7 @@
   </div>
 </section>
 
-<section class="section" id="contact" appSpySection>
+<section class="section" id="contact" appTrackedSection>
   <div class="wrap">
     <h2 class="section-label"><span class="num">04</span> // Open channel</h2>
     <p class="section-intro">{{ profile.close }}</p>

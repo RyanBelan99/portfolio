@@ -8,10 +8,7 @@ const BANNER = String.raw`
 |_| \_\____/   ${profile.role}, ${profile.status.toLowerCase()}.
 `;
 
-/**
- * A note for whoever opens DevTools: usually an engineer, sometimes a curious recruiter. Either
- * way, the people this site is for.
- */
+/** Logs a short note for anyone who opens DevTools. */
 export function printBanner(log: (...args: unknown[]) => void = console.log): void {
   log(`%c${BANNER}`, 'color: #ffb000; font-family: monospace; line-height: 1.2');
   log(

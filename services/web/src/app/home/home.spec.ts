@@ -16,7 +16,7 @@ describe('Home', () => {
     const page = await render();
 
     expect(page.querySelector('h1')?.textContent).toBe(profile.name);
-    // The typewriter effect is CSS only: the text is in the page from the start.
+    // The typewriter is CSS only, so the text is always in the DOM.
     expect(page.querySelector('.role .typed')?.textContent).toBe(profile.role);
   });
 

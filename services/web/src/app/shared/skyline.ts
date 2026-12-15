@@ -1,11 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**
- * San Francisco at night, as pixel art: one SVG on a coarse grid with crisp edges, so every unit
- * draws as a chunky pixel. Left to right: low-rise, Telegraph Hill with Coit Tower, the Transamerica
- * Pyramid, Salesforce Tower and the Bay Bridge. The left side stays low so text can sit above it.
- *
- * The only motion is CSS: a few windows flicker, the tallest towers blink, and fog drifts past.
+ * A pixel-art San Francisco skyline in one SVG. Its only motion is CSS: flickering windows,
+ * blinking beacons, and drifting fog.
  */
 @Component({
   selector: 'app-skyline',
@@ -21,7 +18,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         </pattern>
       </defs>
 
-      <!-- A stippled glow over downtown; the city's dark fill hides it behind the buildings. -->
+      <!-- A glow over downtown, hidden behind the buildings by the city's fill. -->
       <ellipse cx="236" cy="44" rx="84" ry="34" fill="url(#stipple-sparse)" />
       <ellipse cx="236" cy="44" rx="50" ry="22" fill="url(#stipple)" />
 
@@ -68,7 +65,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     .dot {
       fill: var(--faint);
     }
-    /* The outline closes outside the view (y 49), so only the skyline and bridge deck show. */
+    /* The path closes below the view, so only the skyline is outlined. */
     .city {
       fill: var(--bg);
       stroke: var(--muted);
@@ -85,7 +82,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     .window {
       fill: var(--faint);
     }
-    /* Lit about a third of the time each. Each window has its own delay, so they never sync. */
+    /* Each lit window has its own delay, so they don't flicker in sync. */
     .lit {
       fill: var(--signal);
       animation: flicker 11s steps(1) infinite;
@@ -98,10 +95,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       opacity: 0.6;
       animation: drift 180s linear infinite;
     }
-    /*
-     * Both states are spelled out on purpose: with steps(1), a keyframe that only says "off" switches
-     * on exactly at 100%, the instant the loop restarts, so it would never show.
-     */
+    /* With steps(1), list both states, or the "on" state never shows. */
     @keyframes flicker {
       0%,
       65% {
@@ -122,7 +116,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         opacity: 1;
       }
     }
-    /* One loop moves 320 units, a multiple of the stipple's 4, so it never visibly jumps. */
+    /* 320 is a multiple of the pattern's width, so the loop is seamless. */
     @keyframes drift {
       to {
         transform: translateX(320px);

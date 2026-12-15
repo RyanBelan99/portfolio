@@ -2,7 +2,7 @@
   display: block;
 }
 
-/* One row per project between hairlines: an index, not a wall of cards. */
+/* One row per project, between hairlines. */
 .ops {
   margin: 0;
   padding: 0;
@@ -23,7 +23,7 @@
   text-decoration: none;
 }
 
-/* The marker hangs in the gutter, so the text keeps one left edge with the rest of the page. */
+/* The marker sits in the margin, so the text stays aligned. */
 .card::before {
   position: absolute;
   top: 1.25rem;

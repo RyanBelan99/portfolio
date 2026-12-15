@@ -60,7 +60,7 @@
   margin-top: 0.25em;
 }
 
-/* Links stay steel, underlined: a README has dozens, and amber is saved for what matters most. */
+/* Steel, underlined links: amber is kept for highlights. */
 .readme a {
   color: var(--bright);
   text-decoration: underline;

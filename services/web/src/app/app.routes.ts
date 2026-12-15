@@ -5,7 +5,7 @@ import { profile } from './profile';
 export const routes: Routes = [
   {
     path: '',
-    // Matches the <title> in index.html, which crawlers see before this runs.
+    // Keep in sync with the <title> in index.html.
     title: `${profile.name} · ${profile.role}`,
     loadComponent: () => import('./home/home').then((m) => m.Home),
   },

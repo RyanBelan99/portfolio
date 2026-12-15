@@ -1,12 +1,8 @@
 import { Project } from './project';
 
 /**
- * TEMPORARY: stand-in data for the home page mock, until skeleton pieces 1-3 load the real list
- * from /api/projects. Delete this file then.
- *
- * Names, languages and dates are the real repos (gh api, 2026-12-14). Only portfolio has a GitHub
- * "About" description; the others are blank on GitHub, so these use each README's first sentence.
- * Fill in the About field on GitHub, or the real list will show no one-liners for them.
+ * Temporary stand-in for /api/projects. Delete it when skeleton pieces 1 to 3 are done.
+ * Four repos have no GitHub "About" text, so their descriptions come from their READMEs.
  */
 export const MOCK_PROJECTS: Project[] = [
   {

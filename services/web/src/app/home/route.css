@@ -1,8 +1,7 @@
 /*
- * The route: an amber line that starts at a ping on the skyline and runs down the page's left
- * margin, turning right into each section's heading. It's CSS only. Where scroll-driven animations
- * exist, it draws itself as you scroll, its tip following the middle of the screen; elsewhere, and
- * with reduced motion, it's simply drawn in full. Wide screens only: narrower ones have no margin.
+ * The scroll route: an amber line from the skyline ping down the left margin, turning into each
+ * section heading. Scroll-driven animations draw it; where they're unsupported or motion is
+ * reduced, it's drawn in full. Wide screens only.
  */
 .ping {
   display: none;
@@ -12,17 +11,16 @@
   .hero,
   .section {
     position: relative;
-    /* Just left of the text column, out in the page margin. */
+    /* In the left margin, beside the text column. */
     --rail: calc(max(0px, (100% - var(--wrap)) / 2) + var(--gutter) - 2.5rem);
   }
 
-  /* The skyline scales with the hero's width, so the waterline is a share of that width. */
+  /* The skyline scales with width; its waterline is at y 44 of 48. */
   .hero {
     --waterline: calc(100cqw * 4 / 320);
     container-type: inline-size;
   }
 
-  /* Where the route starts: a point on the skyline's waterline (y 44 of 48 in skyline.ts). */
   .ping {
     position: absolute;
     bottom: var(--waterline);
@@ -44,7 +42,7 @@
     opacity: 0;
   }
 
-  /* The line, one segment per section: dashed where you haven't been yet, amber where you have. */
+  /* One segment per section: dashed until reached, then amber. */
   .hero::before,
   .hero::after,
   .section::before,
@@ -63,7 +61,7 @@
     height: var(--waterline);
   }
 
-  /* The route ends at the last heading. 4.7rem: the section's top padding plus half a heading. */
+  /* Stop at the last heading: top padding plus half a heading. */
   #contact::before,
   #contact::after {
     bottom: auto;
@@ -81,7 +79,7 @@
     transform-origin: top;
   }
 
-  /* At each heading the route turns right: a short connector, then the heading's own rule. */
+  /* At each heading, the line turns right into the heading's rule. */
   .section-label {
     position: relative;
   }
@@ -105,14 +103,13 @@
 
 @media (min-width: 70rem) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    /* One ping as you start scrolling. */
     .ping::after {
       animation: ping linear both;
       animation-timeline: scroll(root);
       animation-range: 0 10rem;
     }
 
-    /* Each segment fills while it crosses the middle of the screen, so the tip follows your eye. */
+    /* Each segment fills as it crosses the middle of the viewport. */
     .hero::after,
     .section::after {
       animation: draw linear both;
@@ -132,7 +129,7 @@
       animation-range: cover 50vh cover 62vh;
     }
 
-    /* The last heading can't scroll past the middle of the screen, so it finishes as the page ends. */
+    /* The last heading can't reach mid-screen, so it finishes as the page ends. */
     #contact .section-label::before {
       animation-timeline: scroll(root);
       animation-range: calc(100% - 25vh) calc(100% - 20vh);

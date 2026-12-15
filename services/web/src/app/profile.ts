@@ -1,24 +1,20 @@
 /**
- * Who the site is about: the one place to edit name, story, experience and links.
+ * Everything the site says about Ryan. Edit content here, not in the templates.
  *
- * `links` go through the gateway's /go/<name>, which counts the click and redirects. Each name must
- * also be in the gateway's OUTBOUND_LINKS setting (for example `linkedin=https://www.linkedin.com/in/...`),
- * or the link answers 404.
- *
- * In experience points, [[double brackets]] mark a result worth highlighting (see shared/highlight.ts).
- * Keep every claim traceable to the resume: recruiters will ask about each number.
+ * Each `links` entry goes through the gateway's /go/<name>, so its name must also be in the
+ * gateway's OUTBOUND_LINKS setting.
  */
 export interface Role {
   title: string;
   org: string;
   place: string;
-  /** "YYYY-MM", shown as is: the console look reads dates like log timestamps. */
+  /** Year and month, such as "2025-11". */
   start: string;
   end: string;
   points: readonly string[];
 }
 
-/** Newest first. Word for word from the resume; [[brackets]] only mark the results to highlight. */
+/** Newest first, copied from the resume. [[Brackets]] mark the results to highlight. */
 const experience: readonly Role[] = [
   {
     title: 'Software Development in Test - Integration & Solutions',
@@ -62,7 +58,7 @@ const experience: readonly Role[] = [
 
 export const profile = {
   name: 'Ryan Belan',
-  /** The file number on this "portal". Pure decoration. */
+  /** A decorative ID for the nav and footer. */
   callsign: 'RB-001',
   role: 'SDET & Integration Engineer',
   headline:
@@ -77,12 +73,7 @@ export const profile = {
     'Backend Test Automation, Distributed Systems Validation, Integration Testing, AI-Assisted Tooling',
   email: 'ryanbelan1@gmail.com',
 
-  /**
-   * The dossier follows the "Tell Me About Yourself" order in the Career Narrative (Notion):
-   * 1. the through-line, 2. where and with whom, 3. three projects with one result each,
-   * 4. why this work next, 5. hand it back. No chronological walk through past jobs: the coaching
-   * notes dropped it, and the service record covers it.
-   */
+  /** The dossier, in the "Tell Me About Yourself" order from the Career Narrative (Notion). */
   throughLine:
     "I'm a project leader in the technical space, across QA, integrations, and backend work. I lead projects whether they're already established or have to be built from scratch, and I do it by building trust across technical and non-technical teams.",
   partners:
