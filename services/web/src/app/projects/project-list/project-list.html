@@ -1,19 +1,28 @@
-<section class="hero">
-  <h1>{{ profile.name }}</h1>
-  <p class="tagline">{{ profile.tagline }}</p>
-</section>
-
-<section aria-labelledby="projects-heading">
-  <h2 id="projects-heading" class="section-title">Projects</h2>
-
-  <!--
-    TODO(you): render `projects` with @if / @for. Four states:
-      - error():     a `.notice` with role="alert" and a "Try again" button calling projects.reload()
-      - empty list:  a `.notice` saying "No projects yet."
-      - loaded:      <ul class="grid">, each <li> holding <a class="card" [routerLink]="['/projects', p.name]">
-                     with <h3>, <p class="description">, <ul class="topics"> (only if there are topics)
-                     and <app-project-meta [project]="p" />
-      - loading:     <ul class="grid"> of empty <li class="card skeleton"></li>
-    The classes are already styled in project-list.css; the tests in project-list.spec.ts describe it.
-  -->
-</section>
+<!--
+  TODO(you), Piece 3: this renders the mock list. Once `projects` is a resource, wrap it in four
+  states with @if, all styled in project-list.css (the tests in project-list.spec.ts describe each):
+    - error():     a `.notice` with role="alert", "Projects could not be loaded." and a "Try again"
+                   button calling projects.reload()
+    - empty list:  a `.notice` saying "No projects yet."
+    - loaded:      the list below, over projects.value()
+    - loading:     <ul class="ops"> of empty <li class="skeleton"></li>
+-->
+<ul class="ops">
+  @for (project of projects; track project.name; let i = $index) {
+    <li>
+      <a class="card" [routerLink]="['/projects', project.name]">
+        <span class="op">OP-{{ i + 1 < 10 ? '0' : '' }}{{ i + 1 }}</span>
+        <h3>{{ project.name }}</h3>
+        <p class="description">{{ project.description ?? 'No briefing on file.' }}</p>
+        @if (project.topics.length) {
+          <ul class="topics">
+            @for (topic of project.topics; track topic) {
+              <li>{{ topic }}</li>
+            }
+          </ul>
+        }
+        <app-project-meta [project]="project" />
+      </a>
+    </li>
+  }
+</ul>

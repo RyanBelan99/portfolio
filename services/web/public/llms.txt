@@ -1,0 +1,32 @@
+# Ryan Belan
+
+> SDET & Integration Engineer in San Francisco (Bay Area native). Project leader in the technical space, across QA, integrations, and backend work. Open to SDET, integration, and forward deployed roles, and available now.
+
+This is a plain copy of the dossier in src/app/profile.ts, for readers that run no JavaScript.
+
+## Three projects
+
+- Built the backend QA function from scratch, as the founding member on the BTA product line at Zact.
+- Built Zact's first test automation stack (pytest), cutting test preparation from weeks to days.
+- Halved backend debugging time with a multi-agent Claude pipeline that checks internal docs against system logs.
+
+## Experience
+
+- Software Development in Test - Integration & Solutions, Zact (2025-11 to 2026-06): cut test preparation from weeks to days with Zact's first pytest automation framework; halved backend debugging time with a multi-agent Claude pipeline; architected a six-layer processor file simulation framework, cutting test data setup by ~70% (days to hours) across 4 bank processors; onboarded and validated First Vision and DXC integrations end to end across 3 environments; won VP sponsorship for an end-to-end test automation strategy.
+- QA Engineer, Zact (2024-08 to 2025-11): built the backend QA function from scratch as the founding member on the BTA product line; root-caused production issues across 4 bank processors; cut test execution time ~20% in 4 months; uncovered 10+ critical edge-case risks before customer trials; signed off 5+ production releases as the final quality gate.
+- Business Operations Contractor, Zact (2024-06 to 2024-08): identified mid-market banking prospects for the VP of Banking Sales.
+
+## Education
+
+- B.S. Computer Science, University of Rochester, 2022
+
+## Skills
+
+Python, pytest, Playwright, Java, Scala, SQL, Kafka, REST APIs, BigQuery, Docker, Kubernetes (k3s), Claude Code and agent workflows
+
+## Links
+
+- [GitHub](https://github.com/RyanBelan99)
+- [LinkedIn](https://www.linkedin.com/in/ryanbelan)
+- [This site's source](https://github.com/RyanBelan99/portfolio)
+- Email: ryanbelan1@gmail.com

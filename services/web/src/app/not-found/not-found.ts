@@ -13,7 +13,9 @@ import { RouterLink } from '@angular/router';
   styles: `
     :host {
       display: block;
-      padding: 4rem 0;
+      max-width: var(--wrap);
+      margin-inline: auto;
+      padding: 4rem var(--gutter);
     }
     h1 {
       margin: 0 0 0.5rem;
