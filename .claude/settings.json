@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "ryanbelan": {
+      "source": {
+        "source": "github",
+        "repo": "RyanBelan99/.github"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "house-style@ryanbelan": true
+  }
+}

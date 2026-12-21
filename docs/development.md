@@ -158,7 +158,10 @@ Run each service's tests from its folder:
 
 ## 📐 Code conventions
 
-The following sections describe the conventions that all three services share.
+Formatting, naming, comments, docs, and pull requests follow my shared
+[style guides](https://github.com/RyanBelan99/.github#style-guides), which
+build on Google's. The following sections describe the design conventions that
+all three services share.
 
 <a id="layering"></a>
 
@@ -211,6 +214,11 @@ fails or gets canceled. A skipped service counts as passing. `CI passed` is
 the one status check that `main` requires, so a pull request never waits on a
 check for a service it didn't change.
 
+Every run also checks `README.md` and `docs/*.md` with the docs workflow that
+my repositories share, from
+[`RyanBelan99/.github`](https://github.com/RyanBelan99/.github). It uses Vale
+for wording and markdownlint for formatting, both to Google's style guides.
+
 CI does the following for each event:
 
 *   Pull request: tests the changed services and builds their images without
@@ -237,8 +245,9 @@ too.
 
 CI builds images natively on arm64, the cluster's architecture, using
 `ubuntu-24.04-arm` runners. Workflows pin every action to a commit SHA.
-Dependabot updates the actions weekly with a 7-day cooldown, grouped into one
-pull request with the `ci` commit prefix.
+Dependabot updates the actions and the shared docs workflow weekly, grouped
+into one pull request with the `ci` commit prefix. Releases from other
+publishers wait out a 7-day cooldown first.
 
 The container builds use the following base images:
 
@@ -338,4 +347,5 @@ gateway's remaining work lands, its compiler option changes to
 ## 🔗 See also
 
 *   [Project README](../README.md)
+*   [Shared standards and style guides](https://github.com/RyanBelan99/.github)
 *   [Twelve-factor app methodology](https://12factor.net/)
