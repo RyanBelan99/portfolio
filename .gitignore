@@ -2,6 +2,5 @@
 .DS_Store
 .idea/
 .vscode/
-# Vale downloads the Google style package with `vale sync`; only our vocabulary is committed.
-.vale/styles/*
-!.vale/styles/config/
+# `vale sync` installs the Google and HouseStyle packages under .vale/, so none of it is committed.
+.vale/

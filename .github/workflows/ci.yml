@@ -72,28 +72,10 @@ jobs:
       contents: read
       packages: write
 
+  # Checks README.md and docs/*.md with the docs workflow my repositories share: Vale for wording
+  # and markdownlint for formatting, both to Google's style guides.
   docs:
-    name: Docs style
-    runs-on: ubuntu-24.04-arm
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Vale 3.29.0 (checksum-pinned)
-        run: |
-          curl -fsSLo /tmp/vale.tgz \
-            https://github.com/errata-ai/vale/releases/download/v3.29.0/vale_3.29.0_Linux_arm64.tar.gz
-          echo "ffff63b3aaf97ca3c7e0a0c5226a8ddf7c21f21f1695e40461b0037d2189ba74  /tmp/vale.tgz" | sha256sum -c -
-          mkdir -p "$HOME/bin" && tar -xzf /tmp/vale.tgz -C "$HOME/bin" vale
-          echo "$HOME/bin" >> "$GITHUB_PATH"
-      # Wording: Google's developer documentation style guide. Errors and warnings fail the job.
-      - name: Wording (Vale, Google style)
-        run: |
-          vale sync
-          out=$(vale --minAlertLevel=warning --output=line README.md docs/*.md) || true
-          echo "$out"
-          test -z "$out"
-      # Formatting: Google's Markdown style guide (docguide).
-      - name: Formatting (markdownlint, Google docguide)
-        run: npx --yes markdownlint-cli2@0.24.2 README.md "docs/*.md"
+    uses: RyanBelan99/.github/.github/workflows/docs.yml@f74fa03931bad74ae43e4877e55df153cf6dde93 # v1.0.1
 
   ci-passed:
     name: CI passed
