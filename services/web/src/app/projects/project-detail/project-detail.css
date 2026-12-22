@@ -1,3 +1,11 @@
+/* Each page sets its own column; the app shell is full width for the home hero. */
+:host {
+  display: block;
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
 .back {
   display: inline-block;
   margin: 2rem 0 1.5rem;

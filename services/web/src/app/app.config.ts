@@ -8,10 +8,12 @@ import {
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
+  withRouterConfig,
   withViewTransitions,
 } from '@angular/router';
 
 import { routes } from './app.routes';
+import { printBanner } from './shared/console-banner';
 import { reportVisit } from './shared/visit';
 
 export const appConfig: ApplicationConfig = {
@@ -21,10 +23,15 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
-      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
+      // Clicking the current section's link scrolls to it again.
+      withRouterConfig({ onSameUrlNavigation: 'reload' }),
       withViewTransitions(),
     ),
-    // Once per page load: tell the gateway which site the visitor came from.
-    provideAppInitializer(() => reportVisit()),
+    // Once per page load: report the visit and print the DevTools note.
+    provideAppInitializer(() => {
+      reportVisit();
+      printBanner();
+    }),
   ],
 };
